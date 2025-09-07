@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zubi Merge</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        #game-container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        canvas {
+            border: 2px solid #333;
+            background-color: #ccc;
+        }
+
+        #score-container {
+            display: flex;
+            justify-content: space-between;
+            width: 402px;
+            margin-top: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        #tools-container {
+            display: flex;
+            justify-content: space-between;
+            width: 402px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        #mission-container {
+            margin-top: 10px;
+            font-size: 1em;
+        }
+        
+        #mission-container div {
+            padding-bottom: 5px;
+        }
+
+        #message {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #d9534f;
+        }
+        
+        #how-to-play-text, #lucky-wheel-container {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            text-align: center;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        #how-to-play-text h2, #lucky-wheel-container h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        #how-to-play-text p, #how-to-play-text ul {
+            font-size: 0.9em;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        #swap-input-container, #mission-input-container {
+            margin-top: 10px;
+            font-size: 1em;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .input-group input {
+            width: 50px;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        #timer-container {
+            margin-top: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+        
+        #coin-container {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .button-group {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            transition: background-color 0.3s;
+        }
+
+        #restart-button {
+            background-color: #5cb85c;
+        }
+
+        #restart-button:hover {
+            background-color: #4cae4c;
+        }
+
+        #eliminate-button {
+            background-color: #d9534f;
+        }
+
+        #eliminate-button:hover {
+            background-color: #c9302c;
+        }
+
+        #leaderboard-button {
+            background-color: #5bc0de;
+        }
+
+        #leaderboard-button:hover {
+            background-color: #31b0d5;
+        }
+
+        #buy-swap-button {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        #buy-swap-button:hover {
+            background-color: #e0a800;
+        }
+
+        #revive-swap-button {
+            background-color: #d2a8ff;
+            color: black;
+        }
+
+        #revive-swap-button:hover {
+            background-color: #c091f0;
+        }
+        
+        #share-button {
+            background-color: #007bff;
+        }
+
+        #share-button:hover {
+            background-color: #0056b3;
+        }
+        
+        #save-score-button {
+            background-color: #28a745;
+        }
+
+        #save-score-button:hover {
+            background-color: #218838;
+        }
+
+        #how-to-play-button {
+            background-color: #777;
+        }
+
+        #how-to-play-button:hover {
+            background-color: #555;
+        }
+
+        #reward-ad-button {
+            background-color: #8A2BE2;
+        }
+
+        #reward-ad-button:hover {
+            background-color: #6A1EB3;
+        }
+
+        #spin-button, #close-lucky-wheel {
+            margin-top: 20px;
+        }
+
+        #spin-button {
+            background-color: #FF5733;
+        }
+
+        #spin-button:hover {
+            background-color: #E64C2E;
+        }
+
+        #lucky-wheel-canvas {
+            background-color: #f9f9f9;
+            border-radius: 50%;
+            border: 5px solid #333;
+        }
+
+        #lucky-wheel-countdown {
+            font-size: 1.2em;
+            color: #ffeb3b;
+            margin-top: 10px;
+        }
+
+        #leaderboard-container {
+            display: none;
+            margin-top: 20px;
+            width: 402px;
+            text-align: left;
+        }
+
+        #leaderboard-container h2 {
+            text-align: center;
+        }
+
+        #leaderboard-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #leaderboard-list li {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Zubi Merge</h1>
+        <div id="score-container">
+            <div>Current Score: <span id="current-score">0</span></div>
+            <div>Swaps: <span id="swaps-left">3</span></div>
+        </div>
+        <div id="coin-container">
+            Coins: <span id="coins-earned">0</span></div>
+        <div class="input-group">
+            <div id="swap-input-container">
+                Set Swaps: <input type="number" id="swaps-input" value="5" min="1" max="100">
+            </div>
+            <div id="mission-input-container">
+                Set Missions: <input type="number" id="mission-input" value="1" min="1" max="5">
+            </div>
+        </div>
+        <div id="tools-container">
+            <button id="eliminate-button">Eliminate</button>
+            <button id="buy-swap-button">Buy Swap (5 coins)</button>
+            <button id="revive-swap-button">Revive Swap (10 coins)</button>
+            <button id="reward-ad-button">Reward Ad (20 coins)</button>
+        </div>
+        <div id="mission-container">
+            Daily Mission:
+        </div>
+        <div id="timer-container">
+            Next Reset In: <span id="countdown-timer"></span>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <p id="message"></p>
+        <div class="button-group">
+            <button id="restart-button">Start New Game</button>
+            <button id="how-to-play-button">How to Play</button>
+            <button id="spin-wheel-button">Spin the Wheel</button>
+        </div>
+    </div>
+
+    <div id="how-to-play-text">
+        <h2>How to Play Zubi Merge</h2>
+        <p>Your goal is to merge tiles with the same Zubi Code to score points and earn coins. The game resets daily, offering new missions and a fresh set of swaps.</p>
+        
+        <h3>Core Gameplay:</h3>
+        <ul>
+            <li><strong>Merging:</strong> Click and swap adjacent tiles with the same Zubi Code to merge them. A merge occurs when 3 or more identical tiles are in a row or column. They will combine into a single, higher-value tile, and you'll earn points and coins.</li>
+            <li><strong>Scoring:</strong> Points are earned from merged tiles. Coins are a secondary currency used to buy special actions.</li>
+            <li><strong>Creating Tiles:</strong> You can click on any empty square to create a new tile with the highest Zubi Code currently on the board. This costs nothing and is a great way to complete missions!</li>
+            <li><strong>Daily Reset:</strong> The game, including swaps, missions, and coins, resets every 24 hours.</li>
+        </ul>
+
+        <h3>Tools:</h3>
+        <ul>
+            <li><strong>Swaps:</strong> You start with a limited number of swaps each day. Use them wisely!</li>
+            <li><strong>Eliminate:</strong> Use this tool to remove a single tile from the board. It costs 1 swap.</li>
+            <li><strong>Buy Swap:</strong> Spend 5 coins to get an extra swap.</li>
+            <li><strong>Revive Swap:</strong> If you're stuck, spend 10 coins to remove a random tile on the board and gain 1 swap back.</li>
+            <li><strong>Reward Ad:</strong> Click this to get 20 free coins!</li>
+        </ul>
+
+        <button id="close-how-to-play">Close</button>
+    </div>
+
+    <div id="lucky-wheel-container">
+        <h2>Lucky Wheel</h2>
+        <canvas id="lucky-wheel-canvas" width="400" height="400"></canvas>
+        <button id="spin-button">Spin</button>
+        <div id="lucky-wheel-countdown"></div>
+        <button id="close-lucky-wheel">Close</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('current-score');
+        const swapsElement = document.getElementById('swaps-left');
+        const swapsInputElement = document.getElementById('swaps-input');
+        const missionInputElement = document.getElementById('mission-input');
+        const messageElement = document.getElementById('message');
+        const restartButton = document.getElementById('restart-button');
+        const eliminateButton = document.getElementById('eliminate-button');
+        const buySwapButton = document.getElementById('buy-swap-button');
+        const reviveSwapButton = document.getElementById('revive-swap-button');
+        const howToPlayButton = document.getElementById('how-to-play-button');
+        const rewardAdButton = document.getElementById('reward-ad-button');
+        const howToPlayText = document.getElementById('how-to-play-text');
+        const closeHowToPlayButton = document.getElementById('close-how-to-play');
+        const missionContainer = document.getElementById('mission-container');
+        const countdownTimerElement = document.getElementById('countdown-timer');
+        const coinsElement = document.getElementById('coins-earned');
+
+        // Lucky Wheel elements
+        const spinWheelButton = document.getElementById('spin-wheel-button');
+        const luckyWheelContainer = document.getElementById('lucky-wheel-container');
+        const luckyWheelCanvas = document.getElementById('lucky-wheel-canvas');
+        const spinButton = document.getElementById('spin-button');
+        const closeLuckyWheelButton = document.getElementById('close-lucky-wheel');
+        const luckyWheelCountdown = document.getElementById('lucky-wheel-countdown');
+        const wheelCtx = luckyWheelCanvas.getContext('2d');
+        const wheelCenter = luckyWheelCanvas.width / 2;
+        const wheelRadius = luckyWheelCanvas.width / 2 - 20;
+        let rotation = 0;
+        let spinning = false;
+        let lastSpinTime = 0;
+        const spinCooldown = 30000; // 30 seconds
+
+        const GRID_SIZE = 4;
+        const TILE_SIZE = canvas.width / GRID_SIZE;
+        const FONT_SIZE_NUMBER = TILE_SIZE / 2;
+        const FONT_SIZE_TEXT = TILE_SIZE / 6;
+        let grid = [];
+        let score = 0;
+        let swaps = 3;
+        let coins = 0;
+        let gameOver = false;
+        let selectedTile = null;
+        let eliminateMode = false;
+        let dailyMission = {};
+
+        const zubiCodes = {
+            '0': 'Happening', '1': 'How', '2': 'Zubi', '3': 'Baby', '4': 'Whatley',
+            '5': 'Are', '6': 'You', '7': 'Hello', '8': 'What', '9': 'Is',
+            '10': 'Goodbye', '20': 'Daylist', '25': 'Sorry', '30': 'Maths',
+            '40': 'Stop', '43': 'Wow', '44': 'With', '45': 'Counting',
+            '46': 'By', '47': 'Playtime', '48': 'Number', '49': 'Bed',
+            '50': 'Go', '51': 'Dont', '59': 'Cuddles', '71': 'Or',
+            '72': 'Yes', '73': 'No', '74': 'Why', '75': 'Please',
+            '76': 'Calculator', '77': 'Countdown', '78': 'Count',
+            '79': 'Down', '80': 'Up', '81': 'Can', '82': 'We',
+            '83': 'Do', '84': 'That', '8
